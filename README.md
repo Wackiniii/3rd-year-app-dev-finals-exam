@@ -11,8 +11,8 @@ Project **AGOS System** aims to build a web-based barangay drainaige monitoring 
 
 ## User Roles & Core Modules
 1. **Resident (`users`)**
-2. **Barangay Official (`barangay_officials` — `role = 'official'`)**
-3. **Administrator (`barangay_officials` — `role = 'admin'`)**
+2. **Barangay Official (`barangay_officials` : `role = 'official'`)**
+3. **Administrator (`barangay_officials` : `role = 'admin'`)**
 
 ## Tech Stack
 - **backend:** PHP 8+ 
