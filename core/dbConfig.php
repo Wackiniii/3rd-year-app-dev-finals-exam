@@ -1,4 +1,8 @@
 <?php
+// --------------------------------------------
+// DATABASE CONFIGURATION
+// Establishes the PDO connection to the database (agos_system)
+// --------------------------------------------
 
 $host = "localhost";
 $user = "root";
