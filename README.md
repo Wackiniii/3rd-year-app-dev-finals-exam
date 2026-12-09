@@ -1,12 +1,11 @@
 # 3rd-year-app-dev-finals-exam
 
-### Group Members
+## Group Members
 - Bacarro
 - Padilla
 - Rosal
 - Sangueza
 
----
 # AGOS: Barangay Drainage Monitoring and Issue Ticketing System for Barangay Anabu 1-A
 Project **AGOS System** aims to build a web-based barangay drainaige monitoring and ticket management built by PHP for the residents and barangay officials
 
