@@ -1,0 +1,31 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px;
+
+    font-family: system-ui;
+    background-color: #1d1d1d;
+    color: white;
+}
+
+.center-form {
+    width: 520px;
+    max-width: 100%;
+}
+
+.center-form input[type="text"],
+.center-form input[type="email"],
+.center-form input[type="password"] {
+    width: 100%;
+    padding: 5px;
+}
+
+.center-text {
+    text-align: center;
+}
