@@ -24,7 +24,7 @@ redirectIfAuthenticated();
 	<?php } unset($_SESSION['message']); ?>
 
     <form class="center-form" action="core/handleForms.php" method="POST">
-        <h1>Login Form</h1>
+        <h1>AGOS Login Form</h1>
 		<p>
 			<label for="email">Email</label><br>
 			<input type="email" name="email" placeholder="joaquin123@gmail.com">
