@@ -21,11 +21,26 @@ body {
 
 .center-form input[type="text"],
 .center-form input[type="email"],
-.center-form input[type="password"] {
+.center-form input[type="password"],
+.center-form input[type="submit"] {
     width: 100%;
-    padding: 5px;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+.center-form input[type="submit"] {
+    margin-top: 10px;
+}
+
+.center-form input[type="submit"]:hover {
+    background-color: #09b000;
 }
 
 .center-text {
     text-align: center;
+}
+
+a {
+    color: #09b000;
+    text-decoration: none;
 }

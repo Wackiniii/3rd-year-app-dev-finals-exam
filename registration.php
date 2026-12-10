@@ -7,7 +7,8 @@
 // --------------------------------------------
 
 require_once 'core/dbConfig.php';
-require_once 'core/validation.php'
+require_once 'core/validation.php';
+redirectIfAuthenticated();
 ?>
 
 <!DOCTYPE html>
@@ -15,7 +16,7 @@ require_once 'core/validation.php'
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>AGOS Registration Page</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -26,47 +27,44 @@ require_once 'core/validation.php'
     
     <form class="center-form" action="core/handleForms.php" method="POST">
         <h1>AGOS Resident Registration Form</h1>
-            <p>
-                <label for="full_name">Full Name</label>
-                <input type="text" name="full_name" value="<?php echo htmlspecialchars($_SESSION['old']['full_name'] ?? ''); ?>" placeholder="Joaquin Iñigo Padilla">
-            </p>
-            <p>
-                <label for="contact_number">Contact Number</label>
-                <input type="text" name="contact_number" value="<?php echo htmlspecialchars($_SESSION['old']['contact_number'] ?? ''); ?>" placeholder="09123456789">
-            </p>
-            <p>
-                <label for="address">Barangay Street / Purok Address</label>
-                <input type="text" name="address" value="<?php echo htmlspecialchars($_SESSION['old']['address'] ?? ''); ?>">
-            </p>
-            <p>
-                <label for="email">Email</label>
-                <input type="email" name="email" value="<?php echo htmlspecialchars($_SESSION['old']['email'] ?? ''); ?>"  placeholder="joaquin123@gmail.com">
-            </p>
-            <p>
-                <label for="password">Password</label>
-                <input type="password" name="password" id="password">
-            </p>
-            <p>
-                <label for="confirm_password">Confirm Password</label>
-                <input type="password" name="confirm_password" id="confirm_password">  
-                <button type="button" id="toggle" aria-pressed="false">Show</button>   
-            </p>
-            <p class="center-text">
-                <input type="submit" name="registerBtn" value="Register">
-            </p>
-            <?php 
-            unset($_SESSION['old']); 
-            ?>
+        <p>
+            <label for="full_name">Full Name</label><br>
+            <input type="text" name="full_name" value="<?php echo htmlspecialchars($_SESSION['old']['full_name'] ?? ''); ?>" placeholder="Joaquin Iñigo Padilla">
+        </p>
+        <p>
+            <label for="contact_number">Contact Number</label><br>
+            <input type="text" name="contact_number" value="<?php echo htmlspecialchars($_SESSION['old']['contact_number'] ?? ''); ?>" placeholder="09123456789">
+        </p>
+        <p>
+            <label for="address">Barangay Street / Purok Address</label><br>
+            <input type="text" name="address" value="<?php echo htmlspecialchars($_SESSION['old']['address'] ?? ''); ?>">
+        </p>
+        <p>
+            <label for="email">Email</label><br>
+            <input type="email" name="email" value="<?php echo htmlspecialchars($_SESSION['old']['email'] ?? ''); ?>"  placeholder="joaquin123@gmail.com">
+        </p>
+        <p>
+            <label for="password">Password</label><br>
+            <input type="password" name="password" id="password" placeholder="Enter your password">
+        </p>
+        <p>
+            <label for="confirm_password">Confirm Password</label><br>
+            <input type="password" name="confirm_password" id="confirm_password" placeholder="Enter your password again">  
+            <!-- <button type="button" id="toggle" aria-pressed="false">Show</button>    -->
+        </p>
+        <p class="center-text">
+            <input type="submit" name="registerBtn" value="Register">
+        </p>
+        <?php unset($_SESSION['old']); ?>
 	</form>
-    
 	<p>Already have an account?<a href="login.php"> Login Account</a></p>
 </body>
 
-<script>
+<!-- <script>
     const passwordInput = document.getElementById('password');
 	const confirmInput = document.getElementById('confirm_password');
     const btn   = document.getElementById('toggle');
-	
+    
     btn.addEventListener('click', () => {
 		const show = passwordInput.type === 'password';
 		passwordInput.type = show ? 'text' : 'password';
@@ -74,5 +72,7 @@ require_once 'core/validation.php'
 		btn.textContent = show ? 'Hide' : 'Show';
 		btn.setAttribute('aria-pressed', show);
     });   
-</script>
+
+    not sure yet
+</script> -->
 </html>
