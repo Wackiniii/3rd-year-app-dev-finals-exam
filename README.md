@@ -16,7 +16,7 @@ Project **AGOS System** aims to build a web-based barangay drainaige monitoring 
 
 ## Tech Stack
 - **backend:** PHP 8+ 
-- **database:** MySQL / MariaDB (`agos_system`)
+- **database:** MySQL / MariaDB (`agos_db`)
 - **frontend:** HTML5, CSS3
 - **local environment:** XAMPP
 
