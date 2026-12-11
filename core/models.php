@@ -90,4 +90,25 @@ function loginUser($pdo, $email, $password) {
         return true;
     }
 }
+
+// Get Users
+// Fetch all registered residents for the Admin dashboard
+function getAllResidents($pdo) {
+    $sql = "SELECT users_id, full_name, email, contact_number, address, status, created_at 
+            FROM users 
+            ORDER BY created_at DESC";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
+
+// Fetch all barangay officials and administrators for the Admin dashboard
+function getAllOfficials($pdo) {
+    $sql = "SELECT officials_id, full_name, email, contact_number, role, status, created_at 
+            FROM barangay_officials 
+            ORDER BY created_at DESC";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
 ?>

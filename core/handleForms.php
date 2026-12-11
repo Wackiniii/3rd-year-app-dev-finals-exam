@@ -9,6 +9,7 @@ require_once 'dbConfig.php';
 require_once 'validation.php';
 require_once 'models.php';
 
+// ---------------------------------------------------------------------------
 // Resident Registration
 if (isset($_POST['registerBtn'])) {
     $full_name = sanitizeInput($_POST['full_name']);
@@ -66,4 +67,38 @@ if (isset($_POST['registerBtn'])) {
 			exit;
 		}
 	}
+
+// Universal Login (Residents, Barangay Officials, Admin)
+if (isset($_POST['loginBtn'])) {
+    $email    = sanitizeInput($_POST['email']);
+    $password = $_POST['password'];
+
+    if (empty($email) || empty($password)) {
+        $_SESSION['message'] = "Please make sure the input fields 
+		are not empty for the login!";
+        header("Location: ../login.php");
+        exit();
+    }
+
+    $query = loginUser($pdo, $email, $password);
+    if ($query) {
+        header("Location: ../index.php");
+		exit();
+    } else {
+		$_SESSION['message'] = "Invalid credentials";
+		header("Location: ../login.php");
+		exit();
+	}
+}
+
+// Logout 
+if (isset($_GET['logout'])) {
+    session_unset();
+    session_destroy();
+    header("Location: ../login.php");
+    exit;
+}
+
+// ---------------------------------------------------------------------------
+
 ?>
