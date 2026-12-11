@@ -1,5 +1,15 @@
+/* General Stuff */
+
 * {
     box-sizing: border-box;
+}
+
+.wrap-background {
+    align-self: stretch;
+    font-size: 1rem;
+    color: white;
+    background-color: #09b000;
+    padding: 8px 8px;
 }
 
 body {
@@ -14,13 +24,38 @@ body {
     color: white;
 }
 
-.wrap-background {
-    font-size: 1rem;
-    color: white;
-    background-color: #09b000;
-    padding: 5px 5px;
+a {
+    color: #09b000;
+    text-decoration: none;
 }
 
+a:hover {
+    color:#78f371;
+}
+
+/* Table Design */
+
+table {
+    border-collapse: separate;
+    border-spacing: 0 8px;
+}
+
+table th,
+table td {
+    padding: 10px 12px;
+}
+
+table th {
+    background-color: #252525;
+}
+
+table tr {
+    background-color: #383838bc;
+    text-align: center;
+}
+
+
+/* Login and Registration Form */
 .center-form {
     width: 520px;
     max-width: 100%;
@@ -44,13 +79,11 @@ body {
 
 .center-form input[type="submit"]:hover {
     background-color: #09b000;
+    color: whitesmoke;
 }
 
 .center-text {
     text-align: center;
 }
 
-a {
-    color: #09b000;
-    text-decoration: none;
-}
+/*  */
