@@ -29,8 +29,8 @@ requireRole('admin');
 	<?php } unset($_SESSION['message']); ?>
 
     <h1>AGOS Administrator Dashboard</h1>
-    <p>Welcome, <strong><?= htmlspecialchars($_SESSION['full_name'], ENT_QUOTES, 'UTF-8'); ?></strong> (Administrator)</p>
-    
+    <p>Welcome, <b><?= htmlspecialchars($_SESSION['full_name'], ENT_QUOTES, 'UTF-8'); ?></b> (Administrator)</p>
+    <br>
     <!-- ------------------------------------------------ -->
     <!--   RESIDENT ACCOUNT MANAGEMENT AND VERIFICATION   -->
     <!-- ------------------------------------------------ -->
@@ -71,7 +71,7 @@ requireRole('admin');
     <!-- ------------------------------------------------ -->
     <h2>Barangay Officials Management</h2>
     <p><a href="register_official.php">+ Register New Barangay Official</a></p>
-    <table>
+    <table style="width:100%;">
         <tr>
             <th>ID</th>
             <th>Full Name</th>

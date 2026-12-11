@@ -18,7 +18,7 @@ requireRole('admin');
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-    <a href="admin_dashboard">Return to Dashboard</a>
+    <a href="admin_dashboard.php">Return to Dashboard</a>
 
     <?php if (isset($_SESSION['message'])) { ?>
 	    <h1 class="wrap-background"><?php echo $_SESSION['message']; ?></h1>
