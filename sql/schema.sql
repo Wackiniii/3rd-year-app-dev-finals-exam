@@ -67,7 +67,7 @@ CREATE TABLE announcement (
 INSERT INTO barangay_officials (email, password, full_name, role, contact_number, status)
 VALUES (
     'admin@agos.local',
-    '$2y$10$dfvzdZu.OFYvH.26/UdYnuXRn43qtc6wqPqLHIPJFfrVPSNhg9mNO',
+    '$argon2id$v=19$m=65536,t=4,p=1$cDR5elRFQTliQUR2aDgxSw$hpYx/tUrnnwr7lSNCCPtM2YH1QDQzDVZ6nHj3MBAGpU',
     'System Administrator',
     'admin',
     '09123456789',
