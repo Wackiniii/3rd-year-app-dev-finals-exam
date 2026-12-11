@@ -33,11 +33,11 @@ redirectIfAuthenticated();
         </p>
         <p>
             <label for="contact_number">Contact Number</label><br>
-            <input type="text" name="contact_number" value="<?php echo htmlspecialchars($_SESSION['old']['contact_number'] ?? ''); ?>" placeholder="09123456789">
+            <input type="text" name="contact_number" value="<?php echo htmlspecialchars($_SESSION['old']['contact_number'] ?? ''); ?>" pattern="09[0-9]{9}" placeholder="09123456789">
         </p>
         <p>
             <label for="address">Barangay Street / Purok Address</label><br>
-            <input type="text" name="address" value="<?php echo htmlspecialchars($_SESSION['old']['address'] ?? ''); ?>">
+            <input type="text" name="address" value="<?php echo htmlspecialchars($_SESSION['old']['address'] ?? ''); ?>" placeholder="Blk 3 Lot 14 Parkdale 2, Anabu 1-A">
         </p>
         <p>
             <label for="email">Email</label><br>

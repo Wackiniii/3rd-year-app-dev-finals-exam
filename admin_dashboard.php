@@ -1,0 +1,108 @@
+<?php 
+// --------------------------------------------
+// ADMIN DASHBOARD
+// Allows the System Administrator to manage
+// Barangay Officials and verify/suspend residents
+// accounts.
+// --------------------------------------------
+
+require_once 'core/dbConfig.php';
+require_once 'core/validation.php';
+require_once 'core/models.php';
+
+requireRole('admin');
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGOS Admin Dashboard</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <a href="core/handleForms.php?logout=true">Logout</a>
+
+	<?php if (isset($_SESSION['message'])) { ?>
+		<h1 class="wrap-background"><?php echo $_SESSION['message']; ?></h1>
+	<?php } unset($_SESSION['message']); ?>
+
+    <h1>AGOS Administrator Dashboard</h1>
+    <p>Welcome, <strong><?= htmlspecialchars($_SESSION['full_name'], ENT_QUOTES, 'UTF-8'); ?></strong> (Administrator)</p>
+    
+    <!-- ------------------------------------------------ -->
+    <!--   RESIDENT ACCOUNT MANAGEMENT AND VERIFICATION   -->
+    <!-- ------------------------------------------------ -->
+
+    <h2>Registered Resident Accounts</h2>
+    <table style="width:100%;">
+	    <tr>
+            <th>ID</th>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Contact Number</th>
+            <th>Barangay Address</th>
+            <th>Status</th>
+            <th>Registered At</th>
+            <th>Action</th>
+	    </tr>
+
+    <?php $getAllResidents = getAllResidents($pdo); ?>
+    <?php foreach ($getAllResidents as $row) { ?>
+        <tr>
+            <td><?php echo $row['users_id']; ?></td>
+            <td><?php echo $row['full_name']; ?></td>
+            <td><?php echo $row['email']; ?></td>
+            <td><?php echo $row['contact_number']; ?></td>
+            <td><?php echo $row['address']; ?></td>
+            <td><?php echo $row['status']; ?></td>
+            <td><?php echo $row['created_at']; ?></td>
+            <td>
+                <a href="core/handleForms.php?verifyResident=1&users_id=<?php echo $row['users_id']; ?>">Verify</a> |
+                <a href="core/handleForms.php?suspendResident=1&users_id=<?php echo $row['users_id']; ?>">Suspend</a>
+            </td>
+        </tr>
+    <?php } ?>
+    </table>
+
+    <!-- ------------------------------------------------ -->
+    <!--       BARANGAY OFFICIALS ACCOUNT MANAGEMENT      -->
+    <!-- ------------------------------------------------ -->
+    <h2>Barangay Officials Management</h2>
+    <p><a href="register_official.php">+ Register New Barangay Official</a></p>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Contact Number</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Created At</th>
+            <th>Actions</th>
+        </tr>
+
+    <?php $getAllOfficials = getAllOfficials($pdo); ?>
+    <?php foreach ($getAllOfficials as $row) { ?>
+        <tr>
+            <td><?php echo $row['officials_id']; ?></td>
+            <td><?php echo $row['full_name']; ?></td>
+            <td><?php echo $row['email']; ?></td>
+            <td><?php echo $row['contact_number']; ?></td>
+            <td><?php echo $row['role']; ?></td>
+            <td><?php echo $row['status']; ?></td>
+            <td><?php echo $row['created_at']; ?></td>
+            <td>
+                <?php if ($row['officials_id'] == $_SESSION['user_id']) { ?>
+                    <em>(Current Session)</em>
+                <?php } else { ?>
+                    <a href="core/handleForms.php?activateOfficial=1&officials_id=<?php echo $row['officials_id']; ?>">Activate</a> |
+                    <a href="core/handleForms.php?deactivateOfficial=1&officials_id=<?php echo $row['officials_id']; ?>">Deactivate</a>
+                <?php } ?>
+            </td>
+        </tr>
+    <?php } ?>
+    </table>
+</body>
+</html>
