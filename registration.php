@@ -19,7 +19,7 @@ redirectIfAuthenticated();
     <title>AGOS Registration Page</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
+<body class="center-body">
     <?php if (isset($_SESSION['message'])) { ?>
 		<h1 class="wrap-background"><?php echo $_SESSION['message']; ?></h1>
 	<?php } unset($_SESSION['message']); ?>
