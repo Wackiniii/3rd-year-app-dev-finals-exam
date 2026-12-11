@@ -3,6 +3,9 @@
 // DATABASE CONFIGURATION
 // Establishes the PDO connection to the database (agos_db)
 // --------------------------------------------
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 $host = "localhost";
 $user = "root";
@@ -11,12 +14,5 @@ $dbname = "agos_db";
 $dsn = "mysql:host={$host};dbname={$dbname}";
 $pdo = new PDO($dsn, $user, $password);
 $pdo->exec("SET time_zone = '+08:00';");
-
-if ($pdo) {
-    echo "Successfully connected to the database, " . $dbname;
-}
-else {
-    echo "Connection failed";
-}
 
 ?>
