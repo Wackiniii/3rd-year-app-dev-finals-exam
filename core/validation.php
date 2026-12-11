@@ -35,7 +35,7 @@ function validateContactNumber($contact) {
 }
 
 function validatePassword($password) {
-	if (strlen($password) > 8) {
+	if (strlen($password) >= 8) {
 		$hasLower = false;
 		$hasUpper = false;
 		$hasNumber = false;
