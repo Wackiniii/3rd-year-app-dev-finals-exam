@@ -4,6 +4,19 @@
     box-sizing: border-box;
 }
 
+body {
+    font-family: system-ui;
+    background-color: #1d1d1d;
+    color: white;
+}
+
+.center-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px;
+}
+
 .wrap-background {
     align-self: stretch;
     font-size: 1rem;
@@ -12,17 +25,12 @@
     padding: 8px 8px;
 }
 
-body {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 24px;
-
-    font-family: system-ui;
-    background-color: #1d1d1d;
-    color: white;
+input {
+    padding: 5px;
+    border-radius: 5px;
 }
+
+/* Link */
 
 a {
     color: #09b000;
@@ -85,5 +93,3 @@ table tr {
 .center-text {
     text-align: center;
 }
-
-/*  */
