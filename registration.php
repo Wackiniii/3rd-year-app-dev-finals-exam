@@ -50,7 +50,7 @@ redirectIfAuthenticated();
         <p>
             <label for="confirm_password">Confirm Password</label><br>
             <input type="password" name="confirm_password" id="confirm_password" placeholder="Enter your password again">  
-            <!-- <button type="button" id="toggle" aria-pressed="false">Show</button>    -->
+            <button class="style-button" type="button" id="toggle" aria-pressed="false">Show</button>   
         </p>
         <p class="center-text">
             <input type="submit" name="registerBtn" value="Register">
@@ -60,7 +60,7 @@ redirectIfAuthenticated();
 	<p>Already have an account?<a href="login.php"> Login Account</a></p>
 </body>
 
-<!-- <script>
+<script>
     const passwordInput = document.getElementById('password');
 	const confirmInput = document.getElementById('confirm_password');
     const btn   = document.getElementById('toggle');
@@ -72,7 +72,5 @@ redirectIfAuthenticated();
 		btn.textContent = show ? 'Hide' : 'Show';
 		btn.setAttribute('aria-pressed', show);
     });   
-
-    not sure yet
-</script> -->
+</script>
 </html>
