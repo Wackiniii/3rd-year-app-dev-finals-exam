@@ -96,7 +96,10 @@ $announcements = getResidentAnnouncements($pdo);
                 <td><?php echo htmlspecialchars(ucfirst($row['severity_level'])); ?></td>
                 <td><?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $row['status']))); ?></td>
                 <td><?php echo htmlspecialchars($row['remarks'] ?? '-', ENT_QUOTES, 'UTF-8'); ?></td>
-                <td><?php echo htmlspecialchars($row['created_at']); ?></td>
+                <td>
+                    <?php echo htmlspecialchars(date('M j, Y g:i A', 
+                    strtotime($row['created_at'])),ENT_QUOTES,'UTF-8'); ?>
+                </td>
                 <td>
                     <?php if ($row['status'] === 'pending') { ?>
                         <form action="core/handleForms.php" method="POST">

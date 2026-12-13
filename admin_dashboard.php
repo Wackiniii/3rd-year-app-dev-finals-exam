@@ -57,7 +57,10 @@ requireRole('admin');
             <td><?php echo $row['contact_number']; ?></td>
             <td><?php echo $row['address']; ?></td>
             <td><?php echo $row['status']; ?></td>
-            <td><?php echo $row['created_at']; ?></td>
+            <td>
+                <?php echo htmlspecialchars(date('M j, Y g:i A', 
+                strtotime($row['created_at'])),ENT_QUOTES,'UTF-8'); ?>
+            </td>
             <td>
                 <a href="core/handleForms.php?verifyResident=1&users_id=<?php echo $row['users_id']; ?>">Verify</a> |
                 <a href="core/handleForms.php?suspendResident=1&users_id=<?php echo $row['users_id']; ?>">Suspend</a>
@@ -92,7 +95,10 @@ requireRole('admin');
             <td><?php echo $row['contact_number']; ?></td>
             <td><?php echo $row['role']; ?></td>
             <td><?php echo $row['status']; ?></td>
-            <td><?php echo $row['created_at']; ?></td>
+            <td>
+                <?php echo htmlspecialchars(date('M j, Y g:i A', 
+                strtotime($row['created_at'])),ENT_QUOTES,'UTF-8'); ?>
+            </td>
             <td>
                 <?php if ($row['officials_id'] == $_SESSION['user_id']) { ?>
                     <em>(Current Session)</em>
