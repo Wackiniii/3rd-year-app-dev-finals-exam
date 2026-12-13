@@ -101,4 +101,120 @@ if (isset($_GET['logout'])) {
 
 // ---------------------------------------------------------------------------
 
+// --------------------------------------------------
+// RESIDENT TICKET SUBMISSION
+// Validates resident ticket fields and an optional
+// before image, then creates the pending ticket.
+// --------------------------------------------------
+if (isset($_POST['submitTicket'])) {
+    requireRole('resident');
+
+    $issue_category = sanitizeInput($_POST['issue_category']);
+    $description = sanitizeInput($_POST['description']);
+    $address = sanitizeInput($_POST['address']);
+    $severity_level = sanitizeInput($_POST['severity_level']);
+    $allowedCategories = ['drainage_clog', 'road_flooding', 'water_overflow', 'damaged_drain', 'other'];
+    $allowedSeverities = ['low', 'medium', 'high', 'critical'];
+
+    if (empty($issue_category) || empty($description) || empty($address)
+        || empty($severity_level)) {
+        $_SESSION['message'] = "Please complete all required ticket fields!";
+        header("Location: ../resident_dashboard.php");
+        exit();
+    }
+
+    if (!in_array($issue_category, $allowedCategories, true)
+        || !in_array($severity_level, $allowedSeverities, true)) {
+        $_SESSION['message'] = "Invalid ticket category or severity level.";
+        header("Location: ../resident_dashboard.php");
+        exit();
+    }
+
+    $attachment_name = null;
+
+    if (isset($_FILES['before_attachment'])
+        && $_FILES['before_attachment']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $file = $_FILES['before_attachment'];
+
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            $_SESSION['message'] = "The attachment could not be uploaded.";
+            header("Location: ../resident_dashboard.php");
+            exit();
+        }
+
+        if ($file['size'] > 5 * 1024 * 1024) {
+            $_SESSION['message'] = "The attachment must not exceed 5 MB.";
+            header("Location: ../resident_dashboard.php");
+            exit();
+        }
+
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mimeType = $finfo->file($file['tmp_name']);
+        $allowedMimeTypes = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp'
+        ];
+
+        if (!isset($allowedMimeTypes[$mimeType])) {
+            $_SESSION['message'] = "Only JPG, PNG, and WebP images are allowed.";
+            header("Location: ../resident_dashboard.php");
+            exit();
+        }
+
+        $attachment_name = 'ticket_' . time() . '_' . bin2hex(random_bytes(6))
+            . '.' . $allowedMimeTypes[$mimeType];
+        $uploadDirectory = __DIR__ . '/../assets/uploads/';
+        $uploadPath = $uploadDirectory . $attachment_name;
+
+        if (!move_uploaded_file($file['tmp_name'], $uploadPath)) {
+            $_SESSION['message'] = "The attachment could not be saved.";
+            header("Location: ../resident_dashboard.php");
+            exit();
+        }
+    }
+
+    $ticket_id = createResidentTicket(
+        $pdo,
+        $_SESSION['user_id'],
+        $issue_category,
+        $description,
+        $address,
+        $severity_level,
+        $attachment_name
+    );
+
+    if ($ticket_id) {
+        $_SESSION['message'] = "Your drainage concern ticket has been submitted.";
+    } else {
+        if ($attachment_name) {
+            @unlink(__DIR__ . '/../assets/uploads/' . $attachment_name);
+        }
+        $_SESSION['message'] = "Your ticket could not be submitted.";
+    }
+
+    header("Location: ../resident_dashboard.php");
+    exit();
+}
+
+// --------------------------------------------------
+// RESIDENT TICKET CANCELLATION
+// Allows residents to cancel only their own tickets
+// while those tickets are still pending.
+// --------------------------------------------------
+if (isset($_POST['cancelTicket'])) {
+    requireRole('resident');
+
+    $ticket_id = filter_input(INPUT_POST, 'ticket_id', FILTER_VALIDATE_INT);
+
+    if (!$ticket_id || !cancelResidentTicket($pdo, $ticket_id, $_SESSION['user_id'])) {
+        $_SESSION['message'] = "The ticket could not be cancelled.";
+    } else {
+        $_SESSION['message'] = "Your ticket has been cancelled.";
+    }
+
+    header("Location: ../resident_dashboard.php");
+    exit();
+}
+
 ?>
