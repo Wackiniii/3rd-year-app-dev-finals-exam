@@ -199,6 +199,125 @@ if (isset($_GET['suspendResident']) && isset($_GET['users_id'])) {
 }
 
 // ---------------------------------------------------------------------------
+// Posting Announcement
+if (isset($_POST['postAnnouncementBtn'])) {
+    requireRole('official');
+
+    $officials_id = intval($_SESSION['user_id']);
+    $title        = sanitizeInput($_POST['title']);
+    $type         = sanitizeInput($_POST['type']);
+    $content      = sanitizeInput($_POST['content']);
+
+    if (empty($title) || empty($type) || empty($content)) {
+        $_SESSION['message'] = "Please fill in all announcement fields.";
+        header("Location: ../post_announcement.php");
+        exit();
+    }
+
+    if (createAnnouncement($pdo, $officials_id, $title, $type, $content)) {
+        $_SESSION['message'] = "Published announcement successfully!";
+        header("Location: ../official_dashboard.php");
+        exit();
+    } else {
+        $_SESSION['message'] = "Failed to publish announcement.";
+        header("Location: ../post_announcement.php");
+        exit();
+    }
+}
+
+// Delete Announcement (GET link from official_dashboard.php)
+if (isset($_GET['deleteAnnouncement']) && isset($_GET['announcement_id'])) {
+    requireRole('official');
+    $announcement_id = intval($_GET['announcement_id']);
+
+    if (deleteAnnouncement($pdo, $announcement_id)) {
+        $_SESSION['message'] = "Announcement deleted.";
+    } else {
+        $_SESSION['message'] = "Failed to delete announcement.";
+    }
+    header("Location: ../official_dashboard.php");
+    exit();
+}
+
+// ---------------------------------------------------------------------------
+// Update Ticket Status
+if (isset($_POST['updateTicketBtn'])) {
+    requireRole('official');
+
+    $ticket_id      = $_POST['ticket_id'];
+    $officials_id   = $_SESSION['user_id'];
+    $severity_level = sanitizeInput($_POST['severity_level']);
+    $status         = sanitizeInput($_POST['status']);
+    $remarks        = sanitizeInput($_POST['remarks']);
+    $merged_id      = !empty($_POST['merged_id']) ? $_POST['merged_id'] : null;
+
+    $ticket = getTicketById($pdo, $ticket_id);
+
+    if (!$ticket) {
+        $_SESSION['message'] = "Ticket not found.";
+        header("Location: ../official_dashboard.php");
+        exit();
+    }
+
+    if ($ticket['status'] === 'cancelled') {
+        $_SESSION['message'] = "This ticket has been cancelled and can no longer be updated.";
+        header("Location: ../official_dashboard.php");
+        exit();
+    }
+
+    // Require merged_id if status is set to 'merged'
+    if ($status === 'merged' && empty($merged_id)) {
+        $_SESSION['message'] = "Please enter the parent Ticket ID!";
+        header("Location: ../update_ticket.php?ticket_id=" . $ticket_id);
+        exit();
+    }
+
+    if (updateTicketByOfficial($pdo, $ticket_id, $officials_id, $severity_level, $status, $remarks, $merged_id)) {
+        // Handle optional 'after' cleanup photo upload
+        if (isset($_FILES['after_photo']) && $_FILES['after_photo']['error'] === UPLOAD_ERR_OK) {
+            $uploadDir = '../assets/uploads/';
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0777, true);
+            }
+
+            $fileExt  = strtolower(pathinfo($_FILES['after_photo']['name'], PATHINFO_EXTENSION));
+            $allowed  = ['jpg', 'jpeg', 'png', 'webp'];
+
+            if (in_array($fileExt, $allowed)) {
+                $newFileName = uniqid('after_', true) . '.' . $fileExt;
+                if (move_uploaded_file($_FILES['after_photo']['tmp_name'], $uploadDir . $newFileName)) {
+                    addTicketAttachment($pdo, $ticket_id, $newFileName, 'after');
+                }
+            } else {
+                $_SESSION['message'] = "Ticket updated, but photo format was invalid (JPG, PNG, WEBP only).";
+                header("Location: ../official_dashboard.php");
+                exit();
+            }
+        }
+
+        $_SESSION['message'] = "Ticket #" . $ticket_id . " updated successfully!";
+        header("Location: ../official_dashboard.php");
+        exit();
+    }
+}
+
+// Archive Ticket
+if (isset($_GET['archiveTicket']) && isset($_GET['ticket_id'])) {
+    requireRole('official');
+
+    $ticket_id = $_GET['ticket_id'];
+
+    if (archiveTicket($pdo, $ticket_id)) {
+        $_SESSION['message'] = "Ticket #" . $ticket_id . " archived!";
+    } else {
+        $_SESSION['message'] = "Failed to archive ticket!";
+    }
+    header("Location: ../official_dashboard.php");
+    exit();
+}
+
+
+// ---------------------------------------------------------------------------
 // Resident Ticket Submission
 if (isset($_POST['submitTicket'])) {
     requireRole('resident');

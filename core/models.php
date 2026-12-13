@@ -114,8 +114,7 @@ function getAllOfficials($pdo) {
 }
 // ---------------------------------------------------------------------------
 // Admin Functions Models
-// Handles functions that admin
-// can only do.
+// Handles functions that admin can only do through SQL Statements
 
 function createOfficial($pdo, $email, $password, $full_name, $contact_number) {
     if (isEmailTaken($pdo, $email)) {
@@ -150,7 +149,7 @@ function updateOfficialStatus($pdo, $officials_id, $status) {
 // ---------------------------------------------------------------------------
 // Resident Ticket Models
 // Handles resident ticket creation, viewing, and
-// cancellation through prepared SQL statements.
+// cancellation through prepared SQL statements
 function getResidentProfile($pdo, $users_id) {
     $sql = "SELECT users_id, full_name, email, contact_number, address, status
             FROM users
@@ -228,7 +227,7 @@ function cancelResidentTicket($pdo, $ticket_id, $users_id) {
 
 // Announcement Models
 // Retrieves barangay announcements for the resident
-// dashboard in newest-first order.
+// dashboard in newest-first order
 function getResidentAnnouncements($pdo) {
     $sql = "SELECT a.announcement_id, a.title, a.type, a.content, a.created_at,
                    o.full_name AS official_name
@@ -240,5 +239,114 @@ function getResidentAnnouncements($pdo) {
     $stmt->execute();
     return $stmt->fetchAll();
 }
+
 // ---------------------------------------------------------------------------
+// Officials Functions Models
+// Handles functions that barangay officals can only do through SQL Statements
+
+// Ticket Management
+// Fetch all non-archived tickets with resident and assigned barangay official name
+function getAllTickets($pdo) {
+    $sql = "SELECT ticket.*, 
+                   users.full_name AS resident_name, 
+                   users.contact_number AS resident_contact,
+                   barangay_officials.full_name AS official_name
+            FROM ticket
+            JOIN users ON ticket.users_id = users.users_id
+            LEFT JOIN barangay_officials ON ticket.officials_id = barangay_officials.officials_id
+            WHERE ticket.is_archived = 0
+            ORDER BY ticket.created_at DESC";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
+
+// Fetch a ticket by ID
+function getTicketById($pdo, $ticket_id) {
+    $sql = "SELECT ticket.*, 
+                   users.full_name AS resident_name, 
+                   users.contact_number AS resident_contact
+            FROM ticket
+            JOIN users ON ticket.users_id = users.users_id
+            WHERE ticket.ticket_id = ?";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$ticket_id]);
+    return $stmt->fetch();
+}
+
+// Fetch all 'before' and 'after' photo attachments for a specific ticket
+function getTicketAttachments($pdo, $ticket_id) {
+    $sql = "SELECT * FROM ticket_attachment WHERE ticket_id = ? ORDER BY created_at ASC";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$ticket_id]);
+    return $stmt->fetchAll();
+}
+
+// Update ticket status, severity level, remarks, optional merged_id, and assign official
+function updateTicketByOfficial($pdo, $ticket_id, $officials_id, $severity_level, $status, $remarks, $merged_id = null) {
+    $sql = "UPDATE ticket 
+            SET officials_id = ?, 
+                severity_level = ?, 
+                status = ?, 
+                remarks = ?, 
+                merged_id = ? 
+            WHERE ticket_id = ?";
+    $stmt = $pdo->prepare($sql);
+    
+    $executeQuery = $stmt->execute([$officials_id, $severity_level, $status, $remarks, $merged_id, $ticket_id]); 
+    
+    if ($executeQuery) {
+        return true;
+    }
+}
+
+// Save attachment filename into ticket_attachment
+function addTicketAttachment($pdo, $ticket_id, $attachment_name, $type = 'after') {
+    $sql = "INSERT INTO ticket_attachment (ticket_id, attachment_name, type) VALUES (?, ?, ?)";
+    $stmt = $pdo->prepare($sql);
+
+    $executeQuery = $stmt->execute([$ticket_id, $attachment_name, $type]);
+
+    if ($executeQuery) {
+        return true;
+    }
+}
+
+// Archive a ticket (sets is_archived = 1)
+function archiveTicket($pdo, $ticket_id) {
+    $sql = "UPDATE ticket SET is_archived = 1 WHERE ticket_id = ?";
+    $stmt = $pdo->prepare($sql);
+    return $stmt->execute([$ticket_id]);
+}
+
+
+// Announcement Management
+// Fetch all announcements ordered by newest first
+function getAllAnnouncements($pdo) {
+    $sql = "SELECT announcement.*, barangay_officials.full_name AS posted_by 
+            FROM announcement
+            JOIN barangay_officials ON announcement.officials_id = barangay_officials.officials_id
+            ORDER BY announcement.created_at DESC";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
+
+// Create a new barangay announcement / flood advisory
+function createAnnouncement($pdo, $officials_id, $title, $type, $content) {
+    $sql = "INSERT INTO announcement (officials_id, title, type, content) VALUES (?, ?, ?, ?)";
+    $stmt = $pdo->prepare($sql);
+
+    $executeQuery = $stmt->execute([$officials_id, $title, $type, $content]);
+    if ($executeQuery) {
+        return true;
+    }
+}
+
+// Delete an announcement by ID
+function deleteAnnouncement($pdo, $announcement_id) {
+    $sql = "DELETE FROM announcement WHERE announcement_id = ?";
+    $stmt = $pdo->prepare($sql);
+    return $stmt->execute([$announcement_id]);
+}
 ?>
