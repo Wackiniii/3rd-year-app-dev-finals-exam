@@ -50,7 +50,7 @@ $announcements = getResidentAnnouncements($pdo);
     <?php } ?>
 
     <!-- ------------------------------------------------ -->
-    <!--                  BARANGAY ANNOUNCEMENTS          -->
+    <!--               BARANGAY ANNOUNCEMENTS             -->
     <!-- ------------------------------------------------ -->
     <h2>Barangay Announcements</h2>
     <?php if (count($announcements) === 0) { ?>
@@ -73,7 +73,7 @@ $announcements = getResidentAnnouncements($pdo);
     <!--                  RESIDENT TICKETS                -->
     <!-- ------------------------------------------------ -->
     <h2>My Ticket History</h2>
-    <a href="submit_ticket.php">Submit a Drainage Ticket</a>
+    <p><a href="submit_ticket.php">+ Submit a Drainage Ticket</a></p>
     <table style="width:100%;">
         <tr>
             <th>Ticket ID</th>
