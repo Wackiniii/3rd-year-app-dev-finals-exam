@@ -1,6 +1,6 @@
 <?php  
 function requireLogin() {
-    if (!isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
+    if (!isset($_SESSION['user_id']) || !isset($_SESSION['role'])) {
         header("Location: login.php");
         exit;
     }
@@ -20,7 +20,7 @@ function requireRole($allowedRoles) {
 }
 
 function redirectIfAuthenticated() {
-    if (!isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
+    if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
         header("Location: index.php");
         exit();
     }
