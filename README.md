@@ -21,4 +21,26 @@ Project **AGOS System** aims to build a web-based barangay drainaige monitoring 
 - **local environment:** XAMPP
 
 ## Project Structure
-- on progress
+    3rd-year-app-dev-finals-exam/
+    ├── assets/
+    │   ├── css/
+    │   │   └── style.css
+    │   └── uploads/
+    ├── core/
+    │   ├── dbConfig.php
+    │   ├── handleForms.php
+    │   ├── models.php
+    │   └── validation.php
+    ├── sql/
+    │   └── schema.sql
+    ├── admin_dashboard.php
+    ├── index.php
+    ├── login.php
+    ├── official_dashboard.php
+    ├── post_advisory.php
+    ├── README.md
+    ├── register_official.php
+    ├── registration.php
+    ├── resident_dashboard.php
+    ├── submit_ticket.php
+    └── update_ticket.php
