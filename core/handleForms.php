@@ -33,8 +33,6 @@ if (isset($_POST['registerBtn'])) {
             header("Location: ../registration.php");
             exit();
     }
-
-    // Handles Validations
     if (!validateEmail($email)) {
         $_SESSION['message'] = "Please enter a valid email address!";
         header("Location: ../registration.php");
@@ -100,12 +98,108 @@ if (isset($_GET['logout'])) {
 }
 
 // ---------------------------------------------------------------------------
+// Create Barangay Official Account
+if (isset($_POST['insertOfficialBtn'])) {
+    requireRole('admin');
 
-// --------------------------------------------------
-// RESIDENT TICKET SUBMISSION
-// Validates resident ticket fields and an optional
-// before image, then creates the pending ticket.
-// --------------------------------------------------
+    $full_name      = sanitizeInput($_POST['official_name']);
+    $email          = sanitizeInput($_POST['official_email']);
+    $contact_number = sanitizeInput($_POST['official_contact']);
+    $password       = $_POST['official_password'];
+
+    if (empty($full_name) || empty($email) || empty($contact_number) || empty($password)) {
+        $_SESSION['message'] = "Please fill in all required fields.";
+        header("Location: ../register_official.php");
+        exit();
+    }
+    if (!validateEmail($email)) {
+        $_SESSION['message'] = "Please enter a valid email address.";
+        header("Location: ../register_official.php");
+        exit();
+    }
+    if (!validateContactNumber($contact_number)) {
+        $_SESSION['message'] = "Contact number must be 11 digits starting with 09.";
+        header("Location: ../register_official.php");
+        exit();
+    }
+    if (!validatePassword($password)) {
+        $_SESSION['message'] = "Password must be at least 8 characters with both letters and numbers.";
+        header("Location: ../register_official.php");
+        exit();
+    }
+
+    if (createOfficial($pdo, $email, $password, $full_name, $contact_number)) {
+        $_SESSION['message'] = "Barangay Official account created successfully!";
+        header("Location: ../admin_dashboard.php");
+        exit();
+    } else {
+        header("Location: ../register_official.php");
+        exit();
+    }
+}
+
+// Activate Barangay Official Account
+if (isset($_GET['activateOfficial']) && isset($_GET['officials_id'])) {
+    requireRole('admin');
+    $officials_id = $_GET['officials_id'];
+
+    if ($officials_id === intval($_SESSION['user_id'])) {
+        $_SESSION['message'] = "You cannot modify your own active session.";
+    } elseif (updateOfficialStatus($pdo, $officials_id, 'active')) {
+        $_SESSION['message'] = "Official account activated.";
+    } else {
+        $_SESSION['message'] = "Failed to activate official account.";
+    }
+    header("Location: ../admin_dashboard.php");
+    exit();
+}
+
+// Deactivate Barangay Official Account
+if (isset($_GET['deactivateOfficial']) && isset($_GET['officials_id'])) {
+    requireRole('admin');
+    $officials_id = $_GET['officials_id'];
+
+    if ($officials_id === intval($_SESSION['user_id'])) {
+        $_SESSION['message'] = "You cannot deactivate your own account.";
+    } elseif (updateOfficialStatus($pdo, $officials_id, 'deactivated')) {
+        $_SESSION['message'] = "Official account deactivated.";
+    } else {
+        $_SESSION['message'] = "Failed to deactivate official account.";
+    }
+    header("Location: ../admin_dashboard.php");
+    exit();
+}
+
+// Verify Resident Account
+if (isset($_GET['verifyResident']) && isset($_GET['users_id'])) {
+    requireRole('admin');
+    $users_id = $_GET['users_id'];
+
+    if (updateResidentStatus($pdo, $users_id, 'verified')) {
+        $_SESSION['message'] = "Resident account verified successfully.";
+    } else {
+        $_SESSION['message'] = "Failed to verify resident account.";
+    }
+    header("Location: ../admin_dashboard.php");
+    exit();
+}
+
+// Suspend Resident Account
+if (isset($_GET['suspendResident']) && isset($_GET['users_id'])) {
+    requireRole('admin');
+    $users_id = $_GET['users_id'];
+
+    if (updateResidentStatus($pdo, $users_id, 'suspended')) {
+        $_SESSION['message'] = "Resident account suspended.";
+    } else {
+        $_SESSION['message'] = "Failed to suspend resident account.";
+    }
+    header("Location: ../admin_dashboard.php");
+    exit();
+}
+
+// ---------------------------------------------------------------------------
+// Resident Ticket Submission
 if (isset($_POST['submitTicket'])) {
     requireRole('resident');
 
@@ -119,14 +213,14 @@ if (isset($_POST['submitTicket'])) {
     if (empty($issue_category) || empty($description) || empty($address)
         || empty($severity_level)) {
         $_SESSION['message'] = "Please complete all required ticket fields!";
-        header("Location: ../resident_dashboard.php");
+        header("Location: ../submit_ticket.php");
         exit();
     }
 
     if (!in_array($issue_category, $allowedCategories, true)
         || !in_array($severity_level, $allowedSeverities, true)) {
         $_SESSION['message'] = "Invalid ticket category or severity level.";
-        header("Location: ../resident_dashboard.php");
+        header("Location: ../submit_ticket.php");
         exit();
     }
 
@@ -197,11 +291,7 @@ if (isset($_POST['submitTicket'])) {
     exit();
 }
 
-// --------------------------------------------------
-// RESIDENT TICKET CANCELLATION
-// Allows residents to cancel only their own tickets
-// while those tickets are still pending.
-// --------------------------------------------------
+// Resident Ticket Cancellation
 if (isset($_POST['cancelTicket'])) {
     requireRole('resident');
 
@@ -216,5 +306,6 @@ if (isset($_POST['cancelTicket'])) {
     header("Location: ../resident_dashboard.php");
     exit();
 }
+
 
 ?>

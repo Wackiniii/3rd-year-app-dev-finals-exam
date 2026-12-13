@@ -22,8 +22,10 @@ function isEmailTaken($pdo, $email) {
     return false;
 }
 
+// ---------------------------------------------------------------------------
 // Registration & Login
-
+// Handles registration of the residents and
+// officials and the overall login functionality.
 function registerUser($pdo, $email, $password, $full_name, $contact_number, $address) {
     if (isEmailTaken($pdo, $email)) {
         $_SESSION['message'] = "Email is already taken.";
@@ -91,7 +93,6 @@ function loginUser($pdo, $email, $password) {
     }
 }
 
-// Get Users
 // Fetch all registered residents for the Admin dashboard
 function getAllResidents($pdo) {
     $sql = "SELECT users_id, full_name, email, contact_number, address, status, created_at 
@@ -111,13 +112,45 @@ function getAllOfficials($pdo) {
     $stmt->execute();
     return $stmt->fetchAll();
 }
+// ---------------------------------------------------------------------------
+// Admin Functions Models
+// Handles functions that admin
+// can only do.
 
-// --------------------------------------------------
-// RESIDENT TICKET MODELS
+function createOfficial($pdo, $email, $password, $full_name, $contact_number) {
+    if (isEmailTaken($pdo, $email)) {
+        $_SESSION['message'] = "Email is already taken.";
+        return false;
+    }
+
+    $hashedPassword = password_hash($password, PASSWORD_ARGON2ID);
+    $sql = "INSERT INTO barangay_officials (email, password, full_name, contact_number, role, status) 
+            VALUES (?, ?, ?, ?, 'official', 'active')";
+
+    $stmt = $pdo->prepare($sql);
+    $executeQuery = $stmt->execute([$email, $hashedPassword, $full_name, $contact_number]);
+
+    if ($executeQuery) {
+        return true;
+    }
+}
+
+function updateResidentStatus($pdo, $users_id, $status) {
+    $sql = "UPDATE users SET status = ? WHERE users_id = ?";
+    $stmt = $pdo->prepare($sql);
+    return $stmt->execute([$status, $users_id]);
+}
+
+function updateOfficialStatus($pdo, $officials_id, $status) {
+    $sql = "UPDATE barangay_officials SET status = ? WHERE officials_id = ?";
+    $stmt = $pdo->prepare($sql);
+    return $stmt->execute([$status, $officials_id]);
+}
+
+// ---------------------------------------------------------------------------
+// Resident Ticket Models
 // Handles resident ticket creation, viewing, and
 // cancellation through prepared SQL statements.
-// --------------------------------------------------
-
 function getResidentProfile($pdo, $users_id) {
     $sql = "SELECT users_id, full_name, email, contact_number, address, status
             FROM users
@@ -193,12 +226,9 @@ function cancelResidentTicket($pdo, $ticket_id, $users_id) {
     return $executed && $stmt->rowCount() === 1;
 }
 
-// --------------------------------------------------
-// ANNOUNCEMENT MODELS
+// Announcement Models
 // Retrieves barangay announcements for the resident
 // dashboard in newest-first order.
-// --------------------------------------------------
-
 function getResidentAnnouncements($pdo) {
     $sql = "SELECT a.announcement_id, a.title, a.type, a.content, a.created_at,
                    o.full_name AS official_name
@@ -210,4 +240,5 @@ function getResidentAnnouncements($pdo) {
     $stmt->execute();
     return $stmt->fetchAll();
 }
+// ---------------------------------------------------------------------------
 ?>
