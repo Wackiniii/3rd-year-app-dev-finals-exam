@@ -111,4 +111,103 @@ function getAllOfficials($pdo) {
     $stmt->execute();
     return $stmt->fetchAll();
 }
+
+// --------------------------------------------------
+// RESIDENT TICKET MODELS
+// Handles resident ticket creation, viewing, and
+// cancellation through prepared SQL statements.
+// --------------------------------------------------
+
+function getResidentProfile($pdo, $users_id) {
+    $sql = "SELECT users_id, full_name, email, contact_number, address, status
+            FROM users
+            WHERE users_id = ?";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$users_id]);
+    return $stmt->fetch();
+}
+
+function createResidentTicket($pdo, $users_id, $issue_category, $description, $address, $severity_level, $attachment_name = null) {
+    $sql = "INSERT INTO ticket
+            (users_id, issue_category, description, address, severity_level, status)
+            VALUES (?, ?, ?, ?, ?, 'pending')";
+    $stmt = $pdo->prepare($sql);
+
+    try {
+        $pdo->beginTransaction();
+        $created = $stmt->execute([
+            $users_id,
+            $issue_category,
+            $description,
+            $address,
+            $severity_level
+        ]);
+
+        if (!$created) {
+            $pdo->rollBack();
+            return false;
+        }
+
+        $ticket_id = $pdo->lastInsertId();
+
+        if (!empty($attachment_name)) {
+            $attachmentSql = "INSERT INTO ticket_attachment
+                              (ticket_id, attachment_name, type)
+                              VALUES (?, ?, 'before')";
+            $attachmentStmt = $pdo->prepare($attachmentSql);
+            $attachmentCreated = $attachmentStmt->execute([$ticket_id, $attachment_name]);
+
+            if (!$attachmentCreated) {
+                $pdo->rollBack();
+                return false;
+            }
+        }
+
+        $pdo->commit();
+        return $ticket_id;
+    } catch (PDOException $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        return false;
+    }
+}
+
+function getResidentTickets($pdo, $users_id) {
+    $sql = "SELECT ticket_id, issue_category, description, address,
+                   severity_level, status, remarks, created_at
+            FROM ticket
+            WHERE users_id = ? AND is_archived = 0
+            ORDER BY created_at DESC";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$users_id]);
+    return $stmt->fetchAll();
+}
+
+function cancelResidentTicket($pdo, $ticket_id, $users_id) {
+    $sql = "UPDATE ticket
+            SET status = 'cancelled'
+            WHERE ticket_id = ? AND users_id = ? AND status = 'pending'";
+    $stmt = $pdo->prepare($sql);
+    $executed = $stmt->execute([$ticket_id, $users_id]);
+    return $executed && $stmt->rowCount() === 1;
+}
+
+// --------------------------------------------------
+// ANNOUNCEMENT MODELS
+// Retrieves barangay announcements for the resident
+// dashboard in newest-first order.
+// --------------------------------------------------
+
+function getResidentAnnouncements($pdo) {
+    $sql = "SELECT a.announcement_id, a.title, a.type, a.content, a.created_at,
+                   o.full_name AS official_name
+            FROM announcement AS a
+            INNER JOIN barangay_officials AS o
+                ON a.officials_id = o.officials_id
+            ORDER BY a.created_at DESC";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
 ?>
