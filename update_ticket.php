@@ -25,6 +25,12 @@ if (!$ticket) {
     header("Location: official_dashboard.php");
     exit();
 }
+
+if ($ticket['status'] === 'cancelled') {
+    $_SESSION['message'] = "This ticket has been cancelled and can no longer be updated.";
+    header("Location: official_dashboard.php");
+    exit();
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -46,10 +52,10 @@ if (!$ticket) {
     <!-- ------------------------------------------------ -->
     <h1>Ticket Management</h1>
     <h2>Report Details</h2>
-    <p><b>Resident:</b> <?php echo $ticket['resident_name']; ?> (<?php echo $ticket['resident_contact']; ?>)</p>
+    <p><b>Resident:</b> <?php echo htmlspecialchars($ticket['resident_name'], ENT_QUOTES, 'UTF-8'); ?> (<?php echo htmlspecialchars($ticket['resident_contact'], ENT_QUOTES, 'UTF-8') ?>)</p>
     <p><b>Category:</b> <?php echo $ticket['issue_category']; ?></p>
-    <p><b>Address:</b> <?php echo $ticket['address']; ?></p>
-    <p><b>Description:</b> <?php echo $ticket['description']; ?></p>
+    <p><b>Address:</b> <?php echo htmlspecialchars($ticket['address'], ENT_QUOTES, 'UTF-8'); ?></p>
+    <p><b>Description:</b> <?php echo htmlspecialchars($ticket['description'], ENT_QUOTES, 'UTF-8'); ?></p>
     <p><b>Date Submitted:</b> <?php echo $ticket['created_at']; ?></p>
     
     <h3>Uploaded Photos (Before &amp; After)</h3>
@@ -67,6 +73,7 @@ if (!$ticket) {
     <!-- ------------------------------------------------ -->
     <!--               UPDATE TICKET STATUS               -->
     <!-- ------------------------------------------------ -->
+     <hr>
      <form class="center-form" action="core/handleForms.php" method="POST" enctype="multipart/form-data">
         <input type="hidden" name="ticket_id" value="<?php echo $ticket['ticket_id']; ?>">
         <h2>Update Status &amp; Resolution</h2>
@@ -96,14 +103,16 @@ if (!$ticket) {
         </p>
         <p>
             <label for="remarks">Official Remarks / Action Taken</label><br>
-            <textarea id="remarks" name="remarks" rows="4" cols="50" placeholder="Describe inspection findings or cleanup completed..."><?php echo $ticket['remarks']; ?></textarea>
+            <textarea id="remarks" name="remarks" rows="4" cols="50" placeholder="Describe inspection findings or cleanup completed...">
+                <?php echo htmlspecialchars($ticket['remarks'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
+            </textarea>
         </p>
         <p>
             <label for="after_photo">Upload Cleanup / After Photo (Optional)</label><br>
             <input type="file" id="after_photo" name="after_photo" accept=".jpg,.jpeg,.png,.webp">
         </p>
         <p>
-            <button type="submit" name="updateTicketBtn">Save Ticket Update</button>
+            <input type="submit" name="updateTicketBtn" value="Save">
         </p>
      </form>
 </body>

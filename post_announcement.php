@@ -23,7 +23,7 @@ requireRole('official');
 		<h1 class="wrap-background"><?php echo $_SESSION['message']; ?></h1>
 	<?php } unset($_SESSION['message']); ?>
 
-    <form action="core/handleForms.php" method="POST">
+    <form class="center-form" action="core/handleForms.php" method="POST">
         <h1>Post Barangay Announcement / Flood Advisory</h1>
         <p>
             <label for="title">Announcement Title (max 64 chars)</label><br>
@@ -42,7 +42,7 @@ requireRole('official');
             <textarea id="content" name="content" rows="5" cols="50" required placeholder="Provide affected streets, water levels, or schedule..."></textarea>
         </p>
         <p>
-            <button type="submit" name="postAnnouncementBtn">Publish Announcement</button>
+            <input type="submit" name="postAnnouncementBtn" value="Publish">
         </p>
     </form>
 </body>
