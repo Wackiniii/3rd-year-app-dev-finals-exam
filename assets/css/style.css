@@ -93,3 +93,14 @@ table tr {
 .center-text {
     text-align: center;
 }
+
+/* Resident Ticket Form */
+
+.center-form select,
+.center-form textarea,
+.center-form input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    border-radius: 5px;
+    font-family: inherit;
+}
