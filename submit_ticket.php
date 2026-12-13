@@ -13,7 +13,7 @@ $resident = getResidentProfile($pdo, $_SESSION['user_id']);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ticket Submission</title>
+    <title>AGOS Ticket Submission</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
