@@ -25,9 +25,6 @@ $announcements = getResidentAnnouncements($pdo);
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-    <!-- ------------------------------------------------ -->
-    <!--              SESSION MESSAGE AND LOGOUT           -->
-    <!-- ------------------------------------------------ -->
     <a href="core/handleForms.php?logout=true">Logout</a>
 
     <?php if (isset($_SESSION['message'])) { ?>
@@ -53,54 +50,30 @@ $announcements = getResidentAnnouncements($pdo);
     <?php } ?>
 
     <!-- ------------------------------------------------ -->
-    <!--               SUBMIT DRAINAGE TICKET             -->
+    <!--                  BARANGAY ANNOUNCEMENTS          -->
     <!-- ------------------------------------------------ -->
-    <h2>Submit a Drainage Concern</h2>
-    <form class="center-form" action="core/handleForms.php" method="POST" enctype="multipart/form-data">
-        <p>
-            <label for="issue_category">Issue Category</label><br>
-            <select name="issue_category" id="issue_category" required>
-                <option value="">Select a category</option>
-                <option value="drainage_clog">Drainage Clog</option>
-                <option value="road_flooding">Road Flooding</option>
-                <option value="water_overflow">Water Overflow</option>
-                <option value="damaged_drain">Damaged Drain</option>
-                <option value="other">Other</option>
-            </select>
-        </p>
-        <p>
-            <label for="description">Description</label><br>
-            <textarea name="description" id="description" rows="4" maxlength="255" required></textarea>
-        </p>
-        <p>
-            <label for="address">Concern Address</label><br>
-            <input type="text" name="address" id="address"
-                   value="<?php echo htmlspecialchars($resident['address'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
-                   maxlength="255" required>
-        </p>
-        <p>
-            <label for="severity_level">Severity Level</label><br>
-            <select name="severity_level" id="severity_level" required>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="critical">Critical</option>
-            </select>
-        </p>
-        <p>
-            <label for="before_attachment">Before Photo (optional)</label><br>
-            <input type="file" name="before_attachment" id="before_attachment"
-                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
-        </p>
-        <p>
-            <input type="submit" name="submitTicket" value="Submit Ticket">
-        </p>
-    </form>
+    <h2>Barangay Announcements</h2>
+    <?php if (count($announcements) === 0) { ?>
+        <p>No announcements available.</p>
+    <?php } ?>
+
+    <?php foreach ($announcements as $announcement) { ?>
+        <article>
+            <h3><?php echo htmlspecialchars($announcement['title'], ENT_QUOTES, 'UTF-8'); ?></h3>
+            <p>
+                <b>Type:</b> <?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $announcement['type']))); ?><br>
+                <b>Posted by:</b> <?php echo htmlspecialchars($announcement['official_name'], ENT_QUOTES, 'UTF-8'); ?><br>
+                <b>Date:</b> <?php echo htmlspecialchars($announcement['created_at']); ?>
+            </p>
+            <p><?php echo nl2br(htmlspecialchars($announcement['content'], ENT_QUOTES, 'UTF-8')); ?></p>
+        </article>
+    <?php } ?>
 
     <!-- ------------------------------------------------ -->
     <!--                  RESIDENT TICKETS                -->
     <!-- ------------------------------------------------ -->
     <h2>My Ticket History</h2>
+    <a href="submit_ticket.php">Submit a Drainage Ticket</a>
     <table style="width:100%;">
         <tr>
             <th>Ticket ID</th>
@@ -128,7 +101,7 @@ $announcements = getResidentAnnouncements($pdo);
                     <?php if ($row['status'] === 'pending') { ?>
                         <form action="core/handleForms.php" method="POST">
                             <input type="hidden" name="ticket_id" value="<?php echo htmlspecialchars($row['ticket_id']); ?>">
-                            <input type="submit" name="cancelTicket" value="Cancel">
+                            <input class="style-button" type="submit" name="cancelTicket" value="Cancel">
                         </form>
                     <?php } else { ?>
                         <em>-</em>
@@ -143,25 +116,5 @@ $announcements = getResidentAnnouncements($pdo);
             </tr>
         <?php } ?>
     </table>
-
-    <!-- ------------------------------------------------ -->
-    <!--                  BARANGAY ANNOUNCEMENTS          -->
-    <!-- ------------------------------------------------ -->
-    <h2>Barangay Announcements</h2>
-    <?php if (count($announcements) === 0) { ?>
-        <p>No announcements available.</p>
-    <?php } ?>
-
-    <?php foreach ($announcements as $announcement) { ?>
-        <article>
-            <h3><?php echo htmlspecialchars($announcement['title'], ENT_QUOTES, 'UTF-8'); ?></h3>
-            <p>
-                <b>Type:</b> <?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $announcement['type']))); ?><br>
-                <b>Posted by:</b> <?php echo htmlspecialchars($announcement['official_name'], ENT_QUOTES, 'UTF-8'); ?><br>
-                <b>Date:</b> <?php echo htmlspecialchars($announcement['created_at']); ?>
-            </p>
-            <p><?php echo nl2br(htmlspecialchars($announcement['content'], ENT_QUOTES, 'UTF-8')); ?></p>
-        </article>
-    <?php } ?>
 </body>
 </html>
