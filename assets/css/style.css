@@ -30,7 +30,7 @@ input {
     border-radius: 5px;
 }
 
-/* Link */
+/* Link and button */
 
 a {
     color: #09b000;
@@ -39,6 +39,21 @@ a {
 
 a:hover {
     color:#78f371;
+}
+
+.style-button {
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    color: green;
+    padding: 0;
+    margin: 5px 5px;
+}
+
+.style-button:hover {
+    color: #33c433;
 }
 
 /* Table Design */
@@ -67,6 +82,7 @@ table tr {
 .center-form {
     width: 520px;
     max-width: 100%;
+    margin: 0 auto;
 }
 
 .center-form input[type="text"],
