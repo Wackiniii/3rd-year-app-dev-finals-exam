@@ -24,9 +24,8 @@ requireRole('admin');
 	    <h1 class="wrap-background"><?php echo $_SESSION['message']; ?></h1>
 	<?php } unset($_SESSION['message']); ?>
 
-    <h1>Add New Barangay Official Account</h1>
-
-    <form action="core/handleForms.php" method="POST">
+    <form class="center-form" action="core/handleForms.php" method="POST">
+		<h1>Add New Barangay Official Account</h1>
 		<p>
 			<label for="official_name">Full Name</label> 
 			<input type="text" name="official_name" placeholder="Joaquin Iñigo Padilla">
@@ -43,7 +42,7 @@ requireRole('admin');
 			<label for="official_password">Temporary Password</label> 
 			<input type="password" name="official_password" placeholder="Enter your password">
             <input type="submit" name="insertOfficialBtn">
-			<input type="reset" value="Reset">
+			<input class="style-button" type="reset" value="Reset">
 		</p>
 	</form>
 </body>
