@@ -197,7 +197,7 @@ if (isset($_GET['activateOfficial']) && isset($_GET['officials_id'])) {
     requireRole('admin');
     $officials_id = $_GET['officials_id'];
 
-    if ($officials_id === intval($_SESSION['user_id'])) {
+    if ($officials_id === $_SESSION['user_id']) {
         $_SESSION['message'] = "You cannot modify your own active session.";
     } elseif (updateOfficialStatus($pdo, $officials_id, 'active')) {
         $_SESSION['message'] = "Official account activated.";
@@ -213,7 +213,7 @@ if (isset($_GET['deactivateOfficial']) && isset($_GET['officials_id'])) {
     requireRole('admin');
     $officials_id = $_GET['officials_id'];
 
-    if ($officials_id === intval($_SESSION['user_id'])) {
+    if ($officials_id === $_SESSION['user_id']) {
         $_SESSION['message'] = "You cannot deactivate your own account.";
     } elseif (updateOfficialStatus($pdo, $officials_id, 'deactivated')) {
         $_SESSION['message'] = "Official account deactivated.";
@@ -257,7 +257,7 @@ if (isset($_GET['suspendResident']) && isset($_GET['users_id'])) {
 if (isset($_POST['postAnnouncementBtn'])) {
     requireRole('official');
 
-    $officials_id = intval($_SESSION['user_id']);
+    $officials_id = $_SESSION['user_id'];
     $title        = sanitizeInput($_POST['title']);
     $type         = sanitizeInput($_POST['type']);
     $content      = sanitizeInput($_POST['content']);
@@ -282,7 +282,7 @@ if (isset($_POST['postAnnouncementBtn'])) {
 // Delete Announcement (GET link from official_dashboard.php)
 if (isset($_GET['deleteAnnouncement']) && isset($_GET['announcement_id'])) {
     requireRole('official');
-    $announcement_id = intval($_GET['announcement_id']);
+    $announcement_id = $_GET['announcement_id'];
 
     if (deleteAnnouncement($pdo, $announcement_id)) {
         $_SESSION['message'] = "Announcement deleted.";
@@ -373,7 +373,7 @@ if (isset($_GET['archiveTicket']) && isset($_GET['ticket_id'])) {
 // Deleting of Ticket (Admin)
 if (isset($_GET['deleteTicket']) && isset($_GET['ticket_id'])) {
     requireRole('admin');
-    $ticket_id = intval($_GET['ticket_id']);
+    $ticket_id = $_GET['ticket_id'];
 
     if (deleteTicket($pdo, $ticket_id)) {
         $_SESSION['message'] = "Ticket #" . $ticket_id . " permanently deleted.";
