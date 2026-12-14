@@ -97,6 +97,60 @@ if (isset($_GET['logout'])) {
     exit;
 }
 
+// Update Profile
+if (isset($_POST['updateProfileBtn'])) {
+    if (!isset($_SESSION['user_id']) || !isset($_SESSION['role'])) {
+        header("Location: ../login.php");
+        exit();
+    }
+
+    $id = $_SESSION['user_id'];
+    $role = $_SESSION['role'];
+    $email = sanitizeInput($_POST['email']);
+    $contact_number = sanitizeInput($_POST['contact_number']);
+    $new_password = $_POST['new_password'];
+    $confirm_password = $_POST['confirm_password'];
+
+    if (empty($email) || empty($contact_number)) {
+        $_SESSION['message'] = "Email and contact number are required.";
+        header("Location: ../profile.php");
+        exit();
+    }
+
+    if (!validateEmail($email)) {
+        $_SESSION['message'] = "Please enter a valid email address.";
+        header("Location: ../profile.php");
+        exit();
+    }
+
+    if (!validateContactNumber($contact_number)) {
+        $_SESSION['message'] = "Contact number must be 11 digits starting with 09.";
+        header("Location: ../profile.php");
+        exit();
+    }
+
+    if (!empty($new_password)) {
+        if (!validatePassword($new_password)) {
+            $_SESSION['message'] = "Password must be at least 8 characters with both letters (uppercase and lowercase) and numbers!";
+            header("Location: ../profile.php");
+            exit();
+        }
+        if ($new_password !== $confirm_password) {
+            $_SESSION['message'] = "New passwords do not match.";
+            header("Location: ../profile.php");
+            exit();
+        }
+    }
+
+    if (updateAccountProfile($pdo, $id, $role, $email, $contact_number, $new_password)) {
+        $_SESSION['email'] = $email;
+        $_SESSION['message'] = "Profile updated successfully!";
+    }
+    
+    header("Location: ../profile.php");
+    exit();
+}
+
 // ---------------------------------------------------------------------------
 // Create Barangay Official Account
 if (isset($_POST['insertOfficialBtn'])) {
@@ -316,6 +370,19 @@ if (isset($_GET['archiveTicket']) && isset($_GET['ticket_id'])) {
     exit();
 }
 
+// Deleting of Ticket (Admin)
+if (isset($_GET['deleteTicket']) && isset($_GET['ticket_id'])) {
+    requireRole('admin');
+    $ticket_id = intval($_GET['ticket_id']);
+
+    if (deleteTicket($pdo, $ticket_id)) {
+        $_SESSION['message'] = "Ticket #" . $ticket_id . " permanently deleted.";
+    } else {
+        $_SESSION['message'] = "Failed to delete ticket.";
+    }
+    header("Location: ../admin_dashboard.php");
+    exit();
+}
 
 // ---------------------------------------------------------------------------
 // Resident Ticket Submission

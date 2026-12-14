@@ -47,6 +47,7 @@ $announcements = getResidentAnnouncements($pdo);
             Contact: <?php echo htmlspecialchars($resident['contact_number'], ENT_QUOTES, 'UTF-8'); ?><br>
             Status: <?php echo htmlspecialchars($resident['status'], ENT_QUOTES, 'UTF-8'); ?>
         </p>
+        <p><a href="profile.php">+ Update Profile</a></p>
     <?php } ?>
 
     <!-- ------------------------------------------------ -->

@@ -30,6 +30,7 @@ requireRole('admin');
 
     <h1>AGOS Administrator Dashboard</h1>
     <p>Welcome, <b><?= htmlspecialchars($_SESSION['full_name'], ENT_QUOTES, 'UTF-8'); ?></b> (Administrator)</p>
+    <p><a href="profile.php">+ Update Profile</a></p>
     <br>
     <!-- ------------------------------------------------ -->
     <!--   RESIDENT ACCOUNT MANAGEMENT AND VERIFICATION   -->
@@ -110,5 +111,52 @@ requireRole('admin');
         </tr>
     <?php } ?>
     </table>
+
+    <!-- ------------------------------------------------ -->
+    <!--             RESIDENT TICKET MANAGEMENT           -->
+    <!-- ------------------------------------------------ -->
+    <h2>Drainage &amp; Flood Reports</h2>
+    <table style="width:100%;">
+        <tr>
+            <th>ID</th>
+            <th>Resident</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Location / Address</th>
+            <th>Severity</th>
+            <th>Status</th>
+            <th>Merged Into</th>
+            <th>Handled By</th>
+            <th>Remarks</th>
+            <th>Date Reported</th>
+            <th>Actions</th>
+        </tr>
+    <?php $getAllTickets = getAllTickets($pdo); ?>
+    <?php foreach ($getAllTickets as $row) { ?>
+        <tr>
+            <td><?php echo $row['ticket_id']; ?></td>
+            <td>
+                <?php echo $row['resident_name']; ?><br>
+                <small><?php echo $row['resident_contact']; ?></small>
+            </td>
+            <td><?php echo $row['issue_category']; ?></td>
+            <td><?php echo $row['description']; ?></td>
+            <td><?php echo $row['address']; ?></td>
+            <td><?php echo $row['severity_level']; ?></td>
+            <td><?php echo $row['status']; ?></td>
+            <td><?php echo $row['merged_id'] ? '#' . $row['merged_id'] : '-'; ?></td>
+            <td><?php echo $row['official_name'] ? $row['official_name'] : 'Unassigned'; ?></td>
+            <td><?php echo $row['remarks'] ? $row['remarks'] : '-'; ?></td>
+            <td>
+                <?php echo htmlspecialchars(date('M j, Y g:i A', 
+                strtotime($row['created_at'])),ENT_QUOTES,'UTF-8'); ?>
+            </td>
+            <td>
+                <a href="update_ticket.php?ticket_id=<?php echo $row['ticket_id']; ?>">Manage</a> |
+                <a href="core/handleForms.php?archiveTicket=1&ticket_id=<?php echo $row['ticket_id']; ?>">Archive</a>
+            </td>
+        </tr>
+    <?php } ?>
+    </table>    
 </body>
 </html>

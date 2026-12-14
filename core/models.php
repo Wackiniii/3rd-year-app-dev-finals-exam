@@ -112,10 +112,67 @@ function getAllOfficials($pdo) {
     $stmt->execute();
     return $stmt->fetchAll();
 }
-// ---------------------------------------------------------------------------
-// Admin Functions Models
-// Handles functions that admin can only do through SQL Statements
 
+// ---------------------------------------------------------------------------
+// Profile Management
+
+// Fetches resident or barangay official profile
+function getAccountProfile($pdo, $id, $role) {
+    if ($role === 'resident') {
+        $sql = "SELECT 
+                users_id AS id, email, full_name, contact_number, address 
+                FROM users 
+                WHERE users_id = ?";
+    } else {
+        $sql = "SELECT officials_id AS id, email, full_name, contact_number, role 
+                FROM barangay_officials 
+                WHERE officials_id = ?";
+    }
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$id]);
+    return $stmt->fetch();
+}
+
+// Checks the email if already taken
+function isEmailTakenByOther($pdo, $email, $id, $role) {
+    if ($role === 'resident') {
+        $stmt1 = $pdo->prepare("SELECT users_id FROM users WHERE email = ? AND users_id != ?");
+        $stmt1->execute([$email, $id]);
+        $stmt2 = $pdo->prepare("SELECT officials_id FROM barangay_officials WHERE email = ?");
+        $stmt2->execute([$email]);
+    } else {
+        $stmt1 = $pdo->prepare("SELECT users_id FROM users WHERE email = ?");
+        $stmt1->execute([$email]);
+        $stmt2 = $pdo->prepare("SELECT officials_id FROM barangay_officials WHERE email = ? AND officials_id != ?");
+        $stmt2->execute([$email, $id]);
+    }
+    return ($stmt1->fetch() || $stmt2->fetch());
+}
+
+// Updates account profile
+function updateAccountProfile($pdo, $id, $role, $email, $contact_number, $new_password = null) {
+    if (isEmailTakenByOther($pdo, $email, $id, $role)) {
+        $_SESSION['message'] = "Email is already taken.";
+        return false;
+    }
+
+    $table = ($role === 'resident') ? 'users' : 'barangay_officials';
+    $idCol = ($role === 'resident') ? 'users_id' : 'officials_id';
+
+    if (!empty($new_password)) {
+        $hashed = password_hash($new_password, PASSWORD_ARGON2ID);
+        $sql = "UPDATE {$table} SET email = ?, contact_number = ?, password = ? WHERE {$idCol} = ?";
+        $stmt = $pdo->prepare($sql);
+        return $stmt->execute([$email, $contact_number, $hashed, $id]);
+    } else {
+        $sql = "UPDATE {$table} SET email = ?, contact_number = ? WHERE {$idCol} = ?";
+        $stmt = $pdo->prepare($sql);
+        return $stmt->execute([$email, $contact_number, $id]);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Creates Barangay Official Account
 function createOfficial($pdo, $email, $password, $full_name, $contact_number) {
     if (isEmailTaken($pdo, $email)) {
         $_SESSION['message'] = "Email is already taken.";
@@ -133,7 +190,7 @@ function createOfficial($pdo, $email, $password, $full_name, $contact_number) {
         return true;
     }
 }
-
+// Update Status
 function updateResidentStatus($pdo, $users_id, $status) {
     $sql = "UPDATE users SET status = ? WHERE users_id = ?";
     $stmt = $pdo->prepare($sql);
@@ -146,10 +203,9 @@ function updateOfficialStatus($pdo, $officials_id, $status) {
     return $stmt->execute([$status, $officials_id]);
 }
 
+
 // ---------------------------------------------------------------------------
 // Resident Ticket Models
-// Handles resident ticket creation, viewing, and
-// cancellation through prepared SQL statements
 function getResidentProfile($pdo, $users_id) {
     $sql = "SELECT users_id, full_name, email, contact_number, address, status
             FROM users
@@ -241,9 +297,6 @@ function getResidentAnnouncements($pdo) {
 }
 
 // ---------------------------------------------------------------------------
-// Officials Functions Models
-// Handles functions that barangay officals can only do through SQL Statements
-
 // Ticket Management
 // Fetch all non-archived tickets with resident and assigned barangay official name
 function getAllTickets($pdo) {
@@ -298,6 +351,13 @@ function updateTicketByOfficial($pdo, $ticket_id, $officials_id, $severity_level
     if ($executeQuery) {
         return true;
     }
+}
+
+//  Deletes Ticket (Only Admin)
+function deleteTicket($pdo, $ticket_id) {
+    $sql = "DELETE FROM ticket WHERE ticket_id = ?";
+    $stmt = $pdo->prepare($sql);
+    return $stmt->execute([$ticket_id]);
 }
 
 // Save attachment filename into ticket_attachment

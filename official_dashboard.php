@@ -27,6 +27,7 @@ requireRole('official');
 
     <h1>AGOS Barangay Official Dashboard</h1>
     <p>Welcome, <b><?php echo $_SESSION['full_name']; ?></b> (Barangay Official)</p>
+    <p><a href="profile.php">+ Update Profile</a></p>
     <br>
 
     <!-- ------------------------------------------------ -->
