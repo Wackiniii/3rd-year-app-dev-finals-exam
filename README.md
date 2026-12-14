@@ -20,6 +20,11 @@ Project **AGOS System** aims to build a web-based barangay drainaige monitoring 
 - **frontend:** HTML5, CSS3
 - **local environment:** XAMPP
 
+## Testing The AGOS System
+- Make sure to enable Apache and MySQL before testing the system
+- Make sure to paste the schema on the sql tab on phpmyAdmin
+- Login to Admin Account first to add residents `Email: admin@agos.local | Password: AGOS_admin2026`
+
 ## Project Structure
     3rd-year-app-dev-finals-exam/
     ├── assets/
