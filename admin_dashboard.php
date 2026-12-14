@@ -153,7 +153,10 @@ requireRole('admin');
             </td>
             <td>
                 <a href="update_ticket.php?ticket_id=<?php echo $row['ticket_id']; ?>">Manage</a> |
-                <a href="core/handleForms.php?archiveTicket=1&ticket_id=<?php echo $row['ticket_id']; ?>">Archive</a>
+                <a href="core/handleForms.php?archiveTicket=1&ticket_id=<?php echo $row['ticket_id']; ?>">Archive</a> |
+                <a href="core/handleForms.php?deleteTicket=1&ticket_id=<?php echo $row['ticket_id']; ?>"
+                    onclick="return confirm('Are you sure you want to permanently delete Ticket #<?php echo $row['ticket_id']; ?>?');">Delete
+                </a>
             </td>
         </tr>
     <?php } ?>
