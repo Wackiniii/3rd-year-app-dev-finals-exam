@@ -42,7 +42,8 @@ Project **AGOS System** aims to build a web-based barangay drainaige monitoring 
     ├── index.php
     ├── login.php
     ├── official_dashboard.php
-    ├── post_advisory.php
+    ├── post_announcement.php
+    ├── profile.php
     ├── README.md
     ├── register_official.php
     ├── registration.php
