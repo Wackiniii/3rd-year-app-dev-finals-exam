@@ -17,7 +17,7 @@ $resident = getResidentProfile($pdo, $_SESSION['user_id']);
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-    <a href="resident_dashboard.php">Return to Dashboard</a>
+    <a href="index.php">Return to Dashboard</a>
 
     <?php if (isset($_SESSION['message'])) { ?>
         <h1 class="wrap-background"><?php echo htmlspecialchars($_SESSION['message'], ENT_QUOTES, 'UTF-8'); ?></h1>
